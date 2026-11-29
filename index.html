@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161911">
+<title>Caviar Empire</title>
+<link rel="stylesheet" href="./src/style.css?v=estate-tools-1">
+<body>
+<main id="game" aria-label="Caviar Empire game">
+<div id="world"></div>
+<header><div class="brand"><span class="crest">CE</span><div><h1>CAVIAR EMPIRE</h1><p>THE FOUNDERS’ PLOT</p></div></div><div class="balance"><b id="credits">0</b><span>DEMO CREDITS</span></div></header>
+<aside class="missions" aria-labelledby="mission-title">
+<div class="section"><h2 id="mission-title">Estate missions</h2><span id="count">0 / 3</span></div>
+<ol id="missions"></ol>
+<div class="progress"><i id="bar"></i></div>
+<div class="upgrade"><span>Next stage</span><strong id="next-stage">Park bench</strong></div>
+<div class="upgrade"><span>Current stage</span><strong id="estate">Empty lot</strong></div>
+</aside>
+<div id="prompt" hidden><button id="interact"><kbd>E</kbd><span></span></button></div>
+<div id="notice" role="status"></div>
+<div class="place"><span class="pin">◇</span><div><small id="player-name">ESTATE GROUNDS</small><strong>Founders’ Plot</strong></div></div>
+<footer><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>⇧</kbd> Sprint</span><span>Drag / <kbd>←</kbd><kbd>→</kbd> Look</span><span><kbd>E</kbd> Interact</span></footer>
+<form action="/auth/sign-out" method="post" id="game-signout" hidden><button class="about">Sign out</button></form>
+<button id="open-certificate" class="about" hidden>Certificate</button>
+<button id="open-daily" class="about" hidden>Today’s tasks</button>
+<button id="open-program" class="about">Programs</button>
+<button id="edit-plan" class="about">My goal</button>
+<button id="edit-character" class="about">Character</button>
+<button id="about" class="about">Demo info</button>
+<nav id="estate-actions" aria-label="Estate tools">
+<button id="open-guidance">Goal &amp; mentor</button>
+<button id="open-rewards">Estate rewards</button>
+</nav>
+<dialog id="guidance" aria-labelledby="guidance-title">
+<h2 id="guidance-title">Goal &amp; mentor</h2>
+<p id="guidance-mode"></p>
+<form id="guidance-form">
+<label>Focus <select name="focus"><option value="money">Money</option><option value="mindset">Mindset</option><option value="wellness">Wellness</option></select></label>
+<label>Your goal <input name="goal" required minlength="5" maxlength="100"></label>
+<label>Starting point <input name="start" required minlength="5" maxlength="180"></label>
+<label>Minutes per week <select name="minutes"><option>15</option><option selected>30</option><option>60</option><option>120</option></select></label>
+<label>Ask the mentor <input name="question" maxlength="250" placeholder="What should I do first?"></label>
+<button id="request-ai-guidance" hidden disabled>Ask AI mentor (sends your entries to OpenAI)</button>
+<button>Get course-based guidance</button>
+</form>
+<p id="guidance-status" role="status"></p>
+<section id="guidance-output" hidden>
+<p id="guidance-goal"></p><p id="guidance-action"></p><p id="guidance-mentor"></p>
+<button id="use-guidance" type="button">Use this goal</button>
+<button id="listen-guidance" type="button" hidden>Generate voice with ElevenLabs</button>
+<audio id="guidance-audio" controls hidden></audio>
+</section>
+<form method="dialog"><button>Back to game</button></form>
+</dialog>
+<dialog id="rewards" aria-labelledby="rewards-title">
+<h2 id="rewards-title">Estate rewards</h2>
+<p>Finish one daily assignment or challenge in a pillar to add its reward to your plot.</p>
+<ul id="reward-list"></ul>
+<h3>888 VAULT holder perk</h3>
+<p>Eligible holders can display the Gold Pearl beacon during this session.</p>
+<button id="check-holder">Preview demo holder perk</button>
+<p id="holder-status" role="status"></p>
+<form method="dialog"><button>Back to game</button></form>
+</dialog>
+<div id="touch" aria-label="Touch movement"><button data-key="w" aria-label="Move forward">↑</button><button data-key="a" aria-label="Move left">←</button><button data-key="s" aria-label="Move backward">↓</button><button data-key="d" aria-label="Move right">→</button></div>
+<dialog id="certificate" aria-labelledby="certificate-title">
+<h2 id="certificate-title">ROE educational certificate</h2>
+<p>Look up a public certificate account on Solana Devnet.</p>
+<form id="certificate-form">
+<label>Certificate address <input name="address" required maxlength="44" autocomplete="off" spellcheck="false"></label>
+<button type="submit">Check certificate</button>
+<button type="button" id="certificate-sample">Check Devnet sample</button>
+</form>
+<p id="certificate-status" role="status"></p>
+<dl id="certificate-data" hidden>
+<dt>Student wallet</dt><dd id="certificate-student"></dd>
+<dt>Product address</dt><dd id="certificate-product"></dd>
+<dt>Issued on Devnet</dt><dd id="certificate-issued"></dd>
+</dl>
+<p><a id="certificate-explorer" target="_blank" rel="noopener noreferrer" hidden>View on Solana Explorer</a></p>
+<button type="button" id="certificate-prove" hidden>Verify my wallet</button>
+<form method="dialog"><button>Back to estate</button></form>
+</dialog>
+<dialog id="daily" aria-labelledby="daily-title">
+<h2 id="daily-title">Today’s tasks</h2>
+<p id="daily-summary"></p>
+<p id="daily-build"></p>
+<p id="daily-assignment"></p>
+<ol id="daily-list"></ol>
+<p id="daily-context" hidden></p>
+<form id="daily-form">
+<label><span id="daily-task"></span><textarea name="note" rows="3" required minlength="20" maxlength="600"></textarea></label>
+<p id="daily-error" role="status"></p>
+<button type="submit">Log completed task</button>
+</form>
+<form method="dialog"><button>Back to estate</button></form>
+</dialog>
+<dialog id="course-lock" aria-labelledby="lock-title">
+<h2 id="lock-title">Complete Caviar Mindset Introduction first</h2>
+<p>This demo learner has no program completion. Estate access and daily tasks are locked.</p>
+<a href="https://www.theroevault.com/pages/caviar-mindset-introduction">Open the Shopify course</a>
+</dialog>
+<dialog id="character" aria-labelledby="character-title">
+<h2 id="character-title">Create your character</h2>
+<form id="character-form">
+<label for="character-name">Character name</label>
+<input id="character-name" name="name" maxlength="24" required autocomplete="off">
+<fieldset><legend>Choose your character</legend>
+<label><input type="radio" name="appearance" value="boy" required> Boy</label>
+<label><input type="radio" name="appearance" value="girl" required> Girl</label>
+</fieldset>
+<button type="submit">Enter the estate</button>
+</form>
+</dialog>
+<dialog id="plan" aria-labelledby="plan-title">
+<h2 id="plan-title">Choose your first focus</h2>
+<form id="plan-form">
+<label>What do you want to work on first?
+<select name="focus"><option value="money">Money</option><option value="mindset">Mindset</option><option value="wellness">Wellness</option></select></label>
+<label>What would progress look like?
+<select name="preset"></select></label>
+<label id="custom-goal" hidden>Describe your own goal<input name="goal" minlength="5" maxlength="100"></label>
+<label>Where are you starting?<textarea name="start" required minlength="5" maxlength="180" rows="2" placeholder="I’ve tried this before, but my schedule keeps changing."></textarea></label>
+<label>How much time can you commit this week?
+<select name="minutes"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></label>
+<p id="plan-error" role="status"></p>
+<div class="challenge-actions"><button type="submit">Save my plan</button><button type="button" id="plan-program">Browse programs</button><button type="button" id="plan-close">Back to estate</button></div>
+</form>
+</dialog>
+<dialog id="program" aria-labelledby="program-title">
+<h2 id="program-title">Learning programs</h2>
+<p id="program-intro">Learn where your money goes and test one change that fits your life.</p>
+<div id="program-choose" class="challenge-actions"><button type="button" id="choose-intro">Start Caviar Mindset Introduction</button><button type="button" id="choose-program">Choose Money Foundations</button><button type="button" id="program-back">Back</button></div>
+<form id="intro-check" hidden>
+<h3 id="intro-lesson"></h3>
+<p id="intro-teaching"></p>
+<fieldset><legend id="intro-question"></legend><div id="intro-options"></div></fieldset>
+<p id="intro-feedback" role="status"></p>
+<button type="submit">Check answer</button>
+</form>
+<form id="lesson-form" hidden>
+<h3 id="lesson-title"></h3>
+<p id="lesson-teaching"></p>
+<p id="lesson-task"></p>
+<p id="lesson-prior"></p>
+<label><span id="lesson-evidence"></span><textarea name="evidence" rows="3" minlength="20" maxlength="800" required></textarea></label>
+<label><span id="lesson-next"></span><textarea name="next" rows="3" minlength="20" maxlength="800" required></textarea></label>
+<p id="lesson-error" role="status"></p>
+<button type="submit">Complete lesson</button>
+</form>
+<form method="dialog" id="close-program"><button>Back to estate</button></form>
+</dialog>
+<dialog id="challenge" aria-labelledby="challenge-title">
+<h2 id="challenge-title"></h2>
+<p id="challenge-brief"></p>
+<form id="challenge-form">
+<label>Personal goal <input name="goal" required minlength="5" maxlength="100"></label>
+<div class="goal-fields">
+<label>Unit to track <input name="unit" required minlength="2" maxlength="40"></label>
+<label>Starting target <input name="baseline" type="number" required min="1" max="100000" step="1"></label>
+</div>
+<p id="challenge-target"></p>
+<label>Amount completed this stage <input name="amount" type="number" required min="1" max="10000000" step="1"></label>
+<label>What you did and what happened <textarea name="notes" required minlength="30" maxlength="600" rows="3"></textarea></label>
+<p id="challenge-error" role="status"></p>
+<div class="challenge-actions"><button type="submit">Log completed work</button><button type="button" id="challenge-close">Back to estate</button></div>
+</form>
+</dialog>
+<dialog id="demo"><h2>Demo rewards</h2><p>Progress and demo credits are stored in this browser. Mission work is self-reported. Certificate lookup uses Solana Devnet when available.</p><small>Intended Devnet program ID</small><code>AgLgRNkHxgryW1c254Fm1X7Jo9FnuL9C3KeDCCZbihdb</code><form method="dialog"><button>Back to game</button></form></dialog>
+<div id="error" hidden role="alert"></div>
+</main>
+<script type="module" src="./src/main.js?v=mentor-voice-1"></script>
+</body></html>
